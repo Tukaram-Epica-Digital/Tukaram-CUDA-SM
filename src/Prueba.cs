@@ -1,4 +1,4 @@
-// Tukaram Épica Digital • Verificación de SM • CUDA 2.0
+// Tukaram Épica Digital • Verificación de SM • CUDA 3.0
 // Aplicación portátil para Windows x64. No se requieren permisos de administrador.
 using System;
 using System.Collections.Generic;
@@ -7,8 +7,8 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-[assembly: AssemblyTitle("Tukaram · Comprobación de SM de NVIDIA")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyTitle("Tukaram · CUDA SM y Tensor Cores")]
+[assembly: AssemblyVersion("3.0.0.0")]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 namespace SmLab {
 internal sealed class Adapter {
@@ -135,7 +135,7 @@ internal sealed class Report {
     }
     public string Summary() {
         var b = new StringBuilder();
-        b.AppendLine("TUKARAM  /  ÉPICA DIGITAL  /  CUDA SM 2.0");
+        b.AppendLine("TUKARAM  /  ÉPICA DIGITAL  /  CUDA SM 3.0");
         b.AppendLine(Started.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture));
         b.AppendLine();
         b.AppendLine(Conclusion.ToUpperInvariant());
@@ -198,7 +198,7 @@ internal sealed class Report {
         return "Resultados\\"+Path.GetFileName(file)+(Rows.Count>0?"    ·    TXT y CSV":"    ·    TXT");
     }
 }
-internal static class Gpu {
+internal static partial class Gpu {
     // La biblioteca nvcuda se resuelve en System32 por la directiva del ensamblado.
     const string Lib="nvcuda.dll";
     [DllImport(Lib,ExactSpelling=true)] static extern int cuDeviceGetCount(out int n);

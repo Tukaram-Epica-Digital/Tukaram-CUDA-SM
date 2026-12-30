@@ -1,0 +1,92 @@
+TUKARAM  /  ÉPICA DIGITAL
+CUDA SM 3.0   ·   Edición preliminar para Windows x64
+
+PRIMER USO
+
+Extrae todo el ZIP en una carpeta con permisos de escritura del PC o de un USB.
+Abre Tukaram-CUDA-SM.exe. Necesitas Windows 10 u 11 x64, .NET Framework 4.8 y
+un controlador NVIDIA con CUDA. No se requiere CUDA Toolkit ni acceso de
+administrador. El ejecutable se distribuye sin firma digital.
+
+1. COMPROBAR LOS SM
+
+Elige una GPU por modelo y bus PCI. Pulsa Iniciar prueba en la ventana principal.
+El modo normal hace 12 rondas. El ampliado hace 120. Con varias GPU puedes
+comprobarlas una por una o todas en serie.
+
+Un SM queda verificado cuando su identificador lógico aparece con al menos
+128 resultados correctos distribuidos en tres o más rondas, sin diferencias
+atribuidas a ese ID. Se comprueba aritmética INT32 y FP32 frente a la CPU.
+Una muestra que cambia de ID durante el cálculo no se asigna a un SM concreto.
+Los ID pueden tener huecos. Si falta cobertura, cierra las aplicaciones con
+carga gráfica y repite la prueba ampliada.
+
+2. MEDIR TENSOR CORES Y COMPARAR DOS EJECUCIONES
+
+A. Conecta el cargador. Mantén constantes el perfil de energía, la refrigeración,
+   el modo de pantalla y las aplicaciones abiertas. Anota el controlador.
+B. Elige la GPU. Pulsa Tensor Cores en la parte superior y luego Iniciar prueba.
+   Este panel mide solo la tarjeta seleccionada, incluso en modo de serie.
+C. Conserva los archivos Resultados\Tensor-GPU*.csv y .txt. Repite la medición
+   varias veces en condiciones similares. Elige una referencia representativa.
+D. En la segunda sesión elige la misma GPU. En Tensor Cores pulsa Cargar
+   referencia, selecciona el CSV original de la primera sesión y pulsa Iniciar
+   prueba. El nuevo informe incluirá la diferencia respecto a la referencia.
+   Si cargas un CSV después de medir, puedes copiar la comparación desde la
+   pantalla. Se conserva el informe que se guardó al terminar la ejecución.
+E. El cambio porcentual es 100 × (mediana actual / mediana anterior − 1).
+   Solo se comparan formatos correctos en ambas sesiones. Una diferencia pequeña
+   puede deberse al estado térmico, al consumo o a otras cargas. Repite ambas
+   pruebas para comprobar si el cambio persiste.
+
+Se comprueban el protocolo, el nombre de GPU, el bus PCI y la capacidad CUDA.
+El bus no identifica de forma única una tarjeta sustituida. El usuario debe
+confirmar que es la misma unidad. El recuento de SM y la versión de la API CUDA
+pueden cambiar y se muestran en la comparación. La versión de la API no equivale
+al número de versión del controlador de NVIDIA. No edites el CSV en Excel antes
+de importarlo. Se usa punto decimal y punto y coma como separador de campos.
+
+PERFILES DE LA VERSIÓN 3.0
+
+FP16  ·  CC 7.5 con m16n8k8 o CC 8.0 y superiores con m16n8k16.
+BF16  ·  CC 8.0 y superiores con m16n8k16.
+TF32  ·  CC 8.0 y superiores con m16n8k8.
+FP8   ·  CC 8.9 y superiores con E4M3, m16n8k32 y PTX 8.4.
+
+Estos mínimos corresponden a los perfiles implementados. El controlador debe
+poder compilar el PTX y el dispositivo debe admitir la operación. La CC por sí
+sola no demuestra la presencia física de Tensor Cores. La prueba de SM tiene
+perfiles desde CC 5.0. Si un formato falla, consulta Ver informe. Puedes detener
+la prueba entre lanzamientos. El trabajo enviado a la GPU debe finalizar.
+
+QUÉ SE ESTÁ MIDIENDO
+
+Cada formato ejecuta multiplicaciones y acumulaciones densas en registros
+con acumulación FP32. Tras el calentamiento se miden nueve lanzamientos con
+eventos CUDA. Cada uno usa 8 bloques de 128 hilos por SM declarado, 4096
+iteraciones y 16 instrucciones MMA por warp e iteración, en cuatro cadenas.
+La cuadrícula escala con los SM declarados. La planificación de los bloques
+corresponde a CUDA. No hay asignación fija de bloques a SM físicos.
+
+Se cuentan 2 × 16 × 8 × K operaciones por instrucción y warp. La medición
+incluye el kernel completo, incluida su escritura final. Se excluyen el JIT,
+las transferencias a CPU y la comprobación. El resultado es la mediana en
+TFLOPS. Se avisa de dispersión alta si el rango supera el 10 % de la mediana.
+
+Los operandos usan 1, 0,5 y signos alternos, con acumuladores iniciales distintos.
+La CPU comprueba todos los valores finales con una referencia exacta para
+este patrón. Una diferencia invalida el formato entero. El patrón no cubre
+todos los valores posibles ni mide el rendimiento de una aplicación de IA.
+
+El panel de Tensor Cores muestra los SM declarados. Para saber cuántos se
+observaron ejecutando cálculos, utiliza la prueba de la ventana principal.
+La aplicación no activa SM, no cambia el firmware ni modifica la configuración
+de Windows. Los informes se guardan localmente y no se envían a terceros.
+
+ESTADO
+
+Versión preliminar. Se ha compilado el programa y probado la lógica con datos
+sintéticos. La compilación JIT de los kernels y las mediciones en una GPU real
+están pendientes de validación. El paquete contiene el código en Fuente.
+
+https://github.com/Tukaram-Epica-Digital/Tukaram-CUDA-SM

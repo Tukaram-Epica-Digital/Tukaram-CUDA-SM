@@ -34,7 +34,7 @@ internal static class ScreenArt {
     public static readonly Color BG=Hex("0C121A"), Panel=Hex("151F2B"), Line=Hex("293745"), White=Hex("F3F7FC"),
         Muted=Hex("A8BACB"), Aqua=Hex("56E9C0"), Gold=Hex("FFC46D"), Red=Hex("FF8F80"), Blue=Hex("7EC5FF");
     public static Font FontOf(float size, bool bold) {return new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);}
-    static void Label(Graphics g,string value,int x,int y,int w,int h,float size,Color c,bool bold=false,int align=0) {
+    internal static void Label(Graphics g,string value,int x,int y,int w,int h,float size,Color c,bool bold=false,int align=0) {
         using(var f=FontOf(size,bold)) using(var b=new SolidBrush(c)) using(var a=new StringFormat()) {
             a.Alignment=align==1?StringAlignment.Center:align==2?StringAlignment.Far:StringAlignment.Near;
             a.LineAlignment=StringAlignment.Center; a.Trimming=StringTrimming.EllipsisCharacter;
@@ -42,7 +42,7 @@ internal static class ScreenArt {
             g.DrawString(value,f,b,new RectangleF(x,y,w,h),a);
         }
     }
-    static void Box(Graphics g,Color c,int x,int y,int w,int h,int radius=8) {
+    internal static void Box(Graphics g,Color c,int x,int y,int w,int h,int radius=8) {
         int d=2*radius;
         using(var b=new SolidBrush(c)) using(var p=new GraphicsPath()) {
             if(w<=d || h<=d) {g.FillRectangle(b,x,y,w,h);return;}
@@ -67,7 +67,7 @@ internal static class ScreenArt {
             g.FillPolygon(b,new[]{new Point(x,33),new Point(x+7,17),new Point(x+14,17),new Point(x+7,33)});
         }
         Label(g,"TUKARAM    /    ÉPICA DIGITAL",72,12,360,26,13,White,true);
-        Label(g,"CUDA   /   SM  2.0",323,12,192,26,13,Muted,true,0);
+        Label(g,"CUDA   /   SM  3.0",323,12,192,26,13,Muted,true,0);
         Box(g,Line,32,49,836,1);
         Label(g,f.Hardware,30,94,840,24,14,Muted);
         Color state=f.Running?Blue:!f.Finished?Muted:f.Complete?Aqua:f.Errors>0?Red:Gold;
@@ -156,7 +156,7 @@ internal sealed class Choice : Button {
 }
 internal sealed class MainScreen: Form {
     Frame picture=new Frame();
-    Button run,view,copy,back,next;
+    Button run,view,copy,back,next,tensor;
     Choice choose,mode;
     int page=0;
     string last="",discoveryNote="";
@@ -166,7 +166,7 @@ internal sealed class MainScreen: Form {
     Dictionary<int,Frame> pictures=new Dictionary<int,Frame>();
     Dictionary<int,string> reports=new Dictionary<int,string>();
     public MainScreen() {
-        Text="Tukaram  /  Comprobación de SM de NVIDIA"; BackColor=ScreenArt.BG;
+        Text="Tukaram  /  CUDA SM 3.0    /    SM y Tensor Cores"; BackColor=ScreenArt.BG;
         AutoScaleMode=AutoScaleMode.None;
         FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
         StartPosition=FormStartPosition.CenterScreen;
@@ -177,13 +177,19 @@ internal sealed class MainScreen: Form {
         mode.Items.Add("GPU elegida   ·   12 rondas");
         mode.Items.Add("GPU elegida   ·   120 rondas");
         mode.SelectedIndex=0;
+        tensor=MakeButton("Tensor Cores  ›",461,151,true);
+        tensor.Bounds=new Rectangle(461,8,151,34);
+        tensor.Click+=delegate {
+            if(active||detecting||choose.SelectedIndex<0) return;
+            using(var w=new TensorWindow(adapters[choose.SelectedIndex])) w.ShowDialog(this);
+        };
         run=MakeButton("Iniciar prueba",678,190,true);
         view=MakeButton("Ver informe",514,152,false);
         copy=MakeButton("Copiar informe",336,166,false);
         back=MakeButton("‹",32,44,false);
         next=MakeButton("›",229,44,false);
         back.Visible=next.Visible=false;
-        choose.Enabled=mode.Enabled=run.Enabled=view.Enabled=copy.Enabled=false;
+        tensor.Enabled=choose.Enabled=mode.Enabled=run.Enabled=view.Enabled=copy.Enabled=false;
         run.Click+=delegate { if(active){stop=true;run.Text="Deteniendo…";run.Enabled=false;}
                               else if(adapters.Count==0) Scan();else Start();};
         back.Click+=delegate{page--;Paging();};next.Click+=delegate{page++;Paging();};
@@ -210,7 +216,7 @@ internal sealed class MainScreen: Form {
     }
     void OpenReport() {
         using(Form dialog=new Form()) using(TextBox box=new TextBox()) {
-            dialog.Text="Informe CUDA    /    SM 2.0";
+            dialog.Text="Informe CUDA    /    SM 3.0";
             dialog.StartPosition=FormStartPosition.CenterParent;
             dialog.ClientSize=new Size(795,530);dialog.ShowIcon=false;
             box.Font=new Font("Consolas",14,FontStyle.Regular,GraphicsUnit.Pixel);
@@ -253,7 +259,7 @@ internal sealed class MainScreen: Form {
                     mode.Items.Add("Todas en serie   ·   12 rondas");
                     mode.Items.Add("Todas en serie   ·   120 rondas");
                 }
-                choose.Enabled=mode.Enabled=adapters.Count>0;
+                tensor.Enabled=choose.Enabled=mode.Enabled=adapters.Count>0;
                 detecting=false;run.Enabled=true;
                 if(adapters.Count>0) choose.SelectedIndex=0;
                 else {
@@ -292,7 +298,7 @@ internal sealed class MainScreen: Form {
         int passes=mode.SelectedIndex%2==1?120:12;
         var jobs=all?new List<Adapter>(adapters):new List<Adapter>{adapters[choose.SelectedIndex]};
         stop=false;active=true;page=0;
-        choose.Enabled=mode.Enabled=view.Enabled=copy.Enabled=false;
+        tensor.Enabled=choose.Enabled=mode.Enabled=view.Enabled=copy.Enabled=false;
         run.Text="Detener";copy.Text="Copiar informe";
         ThreadPool.QueueUserWorkItem(delegate(object ignored) {
             int finished=0,passed=0;
@@ -310,7 +316,7 @@ internal sealed class MainScreen: Form {
                 Present(a,new Frame(r,"",true,note),r.Summary());
             }
             Post(delegate {
-                active=false;choose.Enabled=mode.Enabled=run.Enabled=true;
+                active=false;tensor.Enabled=choose.Enabled=mode.Enabled=run.Enabled=true;
                 ShowCurrent();
                 if(all) {
                     string msg="GPU con cobertura completa en esta serie   "+passed+" / "+jobs.Count+".\r\n";
