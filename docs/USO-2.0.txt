@@ -1,0 +1,96 @@
+﻿TUKARAM  /  ÉPICA DIGITAL                                     CUDA SM 2.0
+Comprobación portátil de multiprocesadores de GPU NVIDIA
+
+USO EN WINDOWS X64
+
+1. Extrae el ZIP en una carpeta nueva del PC o de un USB con espacio libre.
+   Puedes conservar la versión 1. No hace falta formatear el pendrive.
+2. Conecta el cargador si usas un portátil. Cierra las aplicaciones que
+   estén usando la GPU para que el reparto de trabajo sea más uniforme.
+3. Abre Tukaram-CUDA-SM.exe desde la carpeta extraída. El selector izquierdo
+   muestra las GPU que ve el controlador CUDA, su ordinal y su bus PCI.
+4. Elige la tarjeta y la prueba en el selector derecho. Empieza por 12 rondas.
+   Pulsa Iniciar prueba. Si seleccionas Todas en serie, pulsa Probar todas.
+5. Cada GPU guarda sus propios resultados en Resultados. Puedes consultar
+   el último informe de cada tarjeta cambiando de GPU en el selector.
+   Si el destino es de solo lectura, utiliza Copiar informe.
+
+MODOS
+
+• 12 rondas. Se comprueban 3.145.728 pares de resultados por GPU.
+• 120 rondas. Se comprueban 31.457.280 pares por GPU.
+• Todas en serie. Se prueba una GPU cada vez. Si una tarjeta no consigue
+  completar la prueba, revisa su informe antes de interpretar el resumen de la serie.
+• Detener solicita una parada entre rondas y cancela las siguientes tarjetas.
+
+La ventana muestra hasta 80 identificadores por página. Si hay más, usa las
+flechas de abajo. Cada ID corresponde a un multiprocesador lógico observado
+durante esta ejecución. Puede haber huecos en la numeración. No se asignan
+números a las posiciones sin muestras.
+
+QUÉ SIGNIFICAN LOS DATOS
+
+SM declarados por CUDA     Cantidad que el controlador ofrece a la aplicación.
+SM verificados             ID distintos que han superado el requisito de
+                           cobertura y corrección de esta prueba.
+Hilos con errores          Hilos con alguna diferencia INT32 o FP32. Un hilo
+                           puede fallar en ambos cálculos.
+
+El TXT incluye el recuento por ID y los errores de cada tipo. En el CSV,
+separado con punto y coma, hay una línea por ID observado. Si una muestra
+cambia de ID o tiene identificadores inválidos, se compara el resultado pero
+se excluye del desglose por SM. Los informes tienen nombres únicos.
+
+Cobertura completa significa que el número de ID verificados coincide con el
+total declarado y las comprobaciones finalizaron sin errores. En una RTX
+4090 Laptop, la prueba de la versión anterior registró 76 SM declarados,
+76 verificados, 12 rondas y cero diferencias.
+
+Si faltan muestras, cierra las demás aplicaciones que usen esa GPU y repite.
+La planificación y la carga concurrente influyen en la cobertura. Si hay
+diferencias, la prueba de esa GPU se detiene al terminar la ronda afectada.
+Conserva el informe. El programa no diagnostica la causa del fallo.
+
+REQUISITOS Y LÍMITES
+
+Windows 10 u 11 x64, .NET Framework 4.8 y controlador NVIDIA con CUDA. No
+requiere el CUDA Toolkit, permisos de administrador ni conexión a Internet.
+Es un ejecutable sin firma digital. Si Windows lo bloquea, conserva el aviso
+y mantén las protecciones del sistema.
+
+El programa obtiene la capacidad de cómputo y genera un perfil PTX compatible
+para que el controlador compile el cálculo. Admite perfiles desde CC 5.0.
+Se han previsto Maxwell, Pascal, Volta, Turing, Ampere, Ada Lovelace, Hopper y
+Blackwell. La compatibilidad real depende del sistema operativo y del soporte
+CUDA y PTX del controlador de cada GPU. En arquitecturas nuevas se aprovecha
+la compatibilidad hacia delante del PTX genérico. El perfil PTX del informe
+puede ser anterior a la GPU.
+
+Solo se prueban los recursos expuestos al proceso. En un entorno virtualizado
+o particionado, los resultados pueden corresponder a una partición. La prueba
+no determina el máximo de SM del silicio, no identifica fusibles y no activa
+unidades. No evalúa por separado Tensor Cores, RT Cores, toda la VRAM o FPS.
+Tampoco acredita estabilidad prolongada. La versión 2 se ha validado con
+simulaciones. No se ha certificado físicamente en cada modelo.
+
+MÉTODO
+
+Por ronda, 8.192 bloques de 32 hilos. Cada hilo genera una secuencia de 32
+pasos INT32 con acumulaciones FP32 exactas. Se lee el ID de SM antes y después
+del cálculo, y se cotejan los dos resultados bit a bit con la CPU. El umbral
+por SM es de 128 muestras correctas acumuladas en 3 rondas o más, sin errores
+atribuidos al ID. La VRAM reservada para resultados es de 4 MiB por prueba.
+El contexto CUDA y el controlador pueden usar memoria adicional y la caché PTX.
+
+El programa usa la biblioteca nvcuda.dll del sistema. No instala controladores
+ni servicios, no toca el firmware y no cambia la configuración de arranque.
+El código C# y el manifiesto están en Fuente. SHA256.txt contiene las sumas
+de los archivos, salvo la del propio listado.
+
+REFERENCIAS
+
+https://developer.nvidia.com/cuda/gpus
+https://developer.nvidia.com/cuda/gpus/legacy
+https://docs.nvidia.com/cuda/parallel-thread-execution/#special-registers-smid
+https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html
+

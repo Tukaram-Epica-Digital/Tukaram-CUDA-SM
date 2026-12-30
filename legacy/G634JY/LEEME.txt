@@ -1,0 +1,71 @@
+﻿TUKARAM  /  ÉPICA DIGITAL                                     CUDA SM 1.0.1
+ASUS ROG Strix SCAR 16  ·  G634JY  ·  RTX 4090 Laptop GPU
+
+PRUEBA PORTÁTIL PARA WINDOWS 11 x64
+
+1. En el ASUS, extrae el ZIP en una carpeta nueva del pendrive. No hace falta
+   formatear el USB, reiniciar, cambiar la BIOS ni instalar el CUDA Toolkit.
+   Si el ZIP se abre como una carpeta comprimida, pulsa «Extraer todo».
+2. Conecta el cargador y cierra juegos, editores e inferencias que usen la GPU.
+3. Abre Verificar-SM.exe desde la carpeta extraída. Usa tu sesión normal.
+4. Pulsa «Iniciar prueba» y espera a que acaben las 12 rondas.
+5. Pulsa «Ver informe» o «Copiar informe». En Resultados se crea un TXT por
+   ejecución. Si el USB está protegido contra escritura, usa «Copiar informe».
+   Conserva una primera medición de referencia con la configuración de fábrica.
+
+CÓMO LEER EL RESULTADO
+
+El primer contador muestra los SM que declara el controlador de NVIDIA.
+El segundo cuenta los SM verificados durante la prueba. El tercero recoge
+las diferencias entre los cálculos CUDA y la referencia de la CPU.
+
+En el estado de fábrica de este equipo esperamos 76 declarados, 76 verificados
+y cero errores. Es una previsión basada en el registro previo. La aplicación
+muestra exclusivamente sus propias mediciones. Las casillas sin número sirven
+para completar la rejilla hasta el máximo teórico de 80 SM del AD103.
+
+• Cobertura completa. Todos los ID declarados tienen muestras suficientes y
+  el recuento coincide con el de CUDA, sin resultados de cálculo incorrectos.
+• Resultado parcial. Puede faltar cobertura por distribución de carga. Cierra
+  otras aplicaciones que usen la GPU y repite. Un SM sin muestras no prueba
+  que exista un defecto.
+• Diferencias de cálculo. La prueba se detiene al terminar la primera ronda
+  afectada. Guarda el informe. El programa no diagnostica la causa del error.
+• Prueba interrumpida. «Ver informe» incluye el motivo y el error de CUDA,
+  si está disponible. Si Windows bloquea la ejecución, mantén sus protecciones
+  y conserva el mensaje exacto. El ejecutable es local y no está firmado.
+
+ALCANCE
+
+El programa se limita al modelo G634JY y a una sola
+GPU NVIDIA 10DE:2757, subsistema 213D1043, en el bus 01:00.0. Si cambia
+el bus PCI o el número de GPU NVIDIA, se detendrá.
+Utiliza .NET Framework 4.x y nvcuda.dll del controlador instalado en Windows.
+No solicita elevación. No incluye servicios, controladores ni software EFI.
+Funciona sin conexión. No modifica la configuración de la GPU ni del arranque.
+El controlador de NVIDIA puede crear su caché habitual de compilación PTX.
+
+El kernel lanza 8.192 bloques de 32 hilos en cada ronda. Cada hilo genera
+una secuencia de 32 pasos INT32 y acumulaciones FP32 exactas, y registra
+su identificador lógico de SM antes y después. Se cotejan ambos resultados
+con una referencia en CPU. Si cambia el identificador, la muestra queda
+fuera del recuento por SM. Los ID pueden tener huecos. El programa exige al
+menos 128 coincidencias en total, repartidas en tres o más rondas, y ningún
+error de cálculo atribuido al ID. Se contrastan 3.145.728 pares de resultados
+cuando se completan todas las rondas.
+
+Alcance limitado a los SM que Windows y CUDA permiten ejecutar. El diagnóstico
+no activa los TPC deshabilitados ni determina su estado físico. Tampoco mide
+Tensor Cores, FPS o estabilidad prolongada. El total de SM es una evidencia de
+cobertura en esta sesión. El número de cada casilla no identifica un TPC físico.
+
+DOCUMENTACIÓN TÉCNICA
+
+NVIDIA CUDA Driver API
+https://docs.nvidia.com/cuda/cuda-driver-api/
+NVIDIA PTX ISA, registro especial %smid
+https://docs.nvidia.com/cuda/parallel-thread-execution/#special-registers-smid
+
+La carpeta Fuente incluye el código C# de la aplicación y su manifiesto.
+SHA256.txt recoge las sumas del programa, del código y de esta guía.
+

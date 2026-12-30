@@ -1,0 +1,2 @@
+c658ee2d77f48df70c5164e3ccb79bafc5c01ff352609f9b26b617b6cdf344cd  Tukaram-CUDA-SM-2.0.zip
+4c9fc336f2c9be7b127a45ce485ac314c9211bfefe1727f21fbe7534e8acdcc9  Tukaram-CUDA-SM-G634JY-1.0.1.zip
