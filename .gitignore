@@ -1,0 +1,13 @@
+build/
+Resultados/
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.pdb
+*.log
+*.dmp
+*.exe
+*.sys
+*.tmp
+
